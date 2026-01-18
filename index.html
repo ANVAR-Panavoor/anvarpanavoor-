@@ -8,20 +8,20 @@
         :root { --primary: #075e54; --income: #25d366; --expense: #e74c3c; --bg: #ece5dd; }
         body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
         .container { max-width: 600px; margin: auto; }
-        .header { background: var(--primary); color: white; padding: 15px; border-radius: 12px; text-align: center; margin-bottom: 15px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .header { background: var(--primary); color: white; padding: 15px; border-radius: 12px; text-align: center; margin-bottom: 15px; cursor: pointer; }
         .card { background: white; border-radius: 12px; margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); overflow: hidden; border: 1px solid #ddd; }
         .card-header { padding: 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; background: #fff; font-weight: bold; color: #333; }
         .card-content { padding: 15px; display: none; border-top: 1px solid #eee; }
         .card.active .card-content { display: block; }
-        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 15px; }
-        .stat-box { padding: 10px; border-radius: 8px; color: white; text-align: center; font-size: 11px; font-weight: bold; }
+        .stats { display: grid; grid-template-columns: 1fr; gap: 5px; margin-bottom: 15px; }
+        .stat-box { padding: 10px; border-radius: 8px; color: white; text-align: left; font-size: 13px; font-weight: bold; }
         input, select, button { padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; margin: 5px 0; width: 100%; box-sizing: border-box; }
         button { background: var(--primary); color: white; border: none; font-weight: bold; cursor: pointer; }
         .list-box { background: #f9f9f9; border-radius: 8px; max-height: 250px; overflow-y: auto; margin-bottom: 10px; border: 1px solid #eee; }
         .list-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; font-size: 13px; align-items: center; }
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
         td { padding: 10px 5px; border-bottom: 1px solid #eee; }
-        @media print { .no-print { display: none; } .card-content { display: block !important; } }
+        .cat-report-box { background: #e7f3ef; padding: 10px; border-radius: 8px; margin-bottom: 15px; border-left: 5px solid var(--primary); }
     </style>
 </head>
 <body>
@@ -35,73 +35,52 @@
     <div class="card active" id="c1">
         <div class="card-header" onclick="toggleBox('c1')">📊 റിപ്പോർട്ടുകൾ (Reports) <span>▼</span></div>
         <div class="card-content">
-            <div style="display: flex; gap: 5px; margin-bottom: 10px;" class="no-print">
+            <div style="display: flex; gap: 5px; margin-bottom: 10px;">
                 <div style="flex:1"><small>From:</small><input type="date" id="fromDate" onchange="renderAll()"></div>
                 <div style="flex:1"><small>To:</small><input type="date" id="toDate" onchange="renderAll()"></div>
             </div>
+
+            <div id="categorySummary" class="cat-report-box"></div>
+
             <div class="stats">
-                <div class="stat-box" style="background:var(--income)">വരവ്<br><b id="tIn">0</b></div>
-                <div class="stat-box" style="background:var(--expense)">ചെലവ്<br><b id="tOut">0</b></div>
-                <div class="stat-box" style="background:var(--primary)">ബാക്കി<br><b id="tBal">0</b></div>
+                <div class="stat-box" style="background:var(--primary)">GRAND TOTAL: ₹<span id="tBal">0</span></div>
             </div>
+
             <table><tbody id="ledgerBody"></tbody></table>
-            <button onclick="shareReport()" style="background:#25d366; margin-top:10px;" class="no-print">WhatsApp Share</button>
+            <button onclick="shareReport()" style="background:#25d366; margin-top:10px;">WhatsApp-ൽ ഷെയർ ചെയ്യുക</button>
         </div>
     </div>
 
     <div class="card" id="c2">
-        <div class="card-header" onclick="toggleBox('c2')">📝 പുതിയ ഇടപാട് (Add Entry) <span>▼</span></div>
+        <div class="card-header" onclick="toggleBox('c2')">📝 പുതിയ ഇടപാട് <span>▼</span></div>
         <div class="card-content">
             <input type="date" id="inpDate">
             <select id="selCat"></select>
             <select id="selMem"></select>
-            <input type="number" id="inpAmt" placeholder="തുക (Amount)">
-            <select id="selType">
-                <option value="in">വരവ് (Income ✅)</option>
-                <option value="out">ചെലവ് (Expense ❌)</option>
-            </select>
-            <button onclick="saveEntry()">Save Transaction</button>
+            <input type="number" id="inpAmt" placeholder="തുക">
+            <select id="selType"><option value="in">വരവ് ✅</option><option value="out">ചെലവ് ❌</option></select>
+            <button onclick="saveEntry()">സേവ് ചെയ്യുക</button>
         </div>
     </div>
 
     <div class="card" id="c4">
-        <div class="card-header" onclick="toggleBox('c4')">👥 മെമ്പർമാർ (32 Members) <span>▼</span></div>
+        <div class="card-header" onclick="toggleBox('c4')">👥 മെമ്പർമാർ <span>▼</span></div>
         <div class="card-content">
             <div id="memListUI" class="list-box"></div>
             <input type="text" id="newMemName" placeholder="പേര്">
-            <input type="number" id="newMemPhone" placeholder="ഫോൺ നമ്പർ">
-            <button onclick="addNewMem()" style="background:var(--income);">Add New Member</button>
-        </div>
-    </div>
-
-    <div class="card" id="c3">
-        <div class="card-header" onclick="toggleBox('c3')">📂 ഫണ്ട് ഇനങ്ങൾ <span>▼</span></div>
-        <div class="card-content">
-            <div id="catListUI" class="list-box"></div>
-            <div style="display:flex; gap:5px;">
-                <input type="text" id="newCatName" placeholder="പുതിയ ഇനം">
-                <button onclick="addNewCat()" style="width:70px; background:var(--income)">Add</button>
-            </div>
+            <input type="number" id="newMemPhone" placeholder="ഫോൺ">
+            <button onclick="addNewMem()">Add Member</button>
         </div>
     </div>
 </div>
 
 <script>
-    // --- ജനുവരി മാസത്തെ കണക്കുകളും മെമ്പർമാരും ---
-    const initialMembers = [
-        "അബ്ദുൽ ലത്തീഫ് മുസ്ലിയാർ", "ഇസ്ഹാഖ് ബാഖവി", "മുഹമ്മദ് ഷാഫി ഫൈസി", "മുംതാസ് ഇർഫാൻ അലി", "അൻവർ", 
-        "അൻസില അൻവർ", "ആമിന അൻവർ", "സക്കീനത്ത് ബീവി", "ആയിഷ അൻവർ", "അബ്ദുൽ ഹക്കീം", "സൗദ", "മുനീർ", 
-        "സിയാദ്", "അബ്ദുൽസലാം", "നജുമ", "സുഫിയാൻ", "തൻസില ബീവി", "സാബിർ", "സഈദ സാബിർ", 
-        "ശാ നിസാമിയാ ആബിദ് മുഹമ്മദ് ജീലാനി", "സുലൈമാൻ മുസ്‌ലിയാർ", "റഹ്മത്ത്", "ജലീൽ", "നബീസത്ത്", 
-        "ഷാനവാസ്", "സർജൂനത്ത്", "സബീറ", "ശാ നിസാമിയ അബ്ദുൽ ബാസിത് ജീലാനി", "താഹിറ", "നിഷ നവാസ്", 
-        "അബ്ദുൽ ബാസിത്", "ദുജാനാത്ത്, ഫാത്തിമ സുഹ്റ"
-    ].map(name => ({ n: name, p: "91" }));
-
+    // ഡാറ്റാ സെറ്റ്
     const initialData = [
         { d: "2026-01-01", c: "മാസവരി", n: "അബ്ദുൽ ലത്തീഫ് മുസ്ലിയാർ", a: 500, t: "in" },
         { d: "2026-01-01", c: "സ്വലാത്ത്", n: "അബ്ദുൽ ലത്തീഫ് മുസ്ലിയാർ", a: 500, t: "in" },
-        { d: "2026-01-01", c: "മാസവരി", n: "ഇസ്ഹാഖ് ബാഖവി", a: 500, t: "in" },
-        { d: "2026-01-01", c: "സ്വലാത്ത്", n: "ഇസ്ഹാഖ് ബാഖവി", a: 500, t: "in" },
+        { d: "2026-01-01", c: "മാസവരി", n: "ഇസ്ഹാഖь ബാഖവി", a: 500, t: "in" },
+        { d: "2026-01-01", c: "സ്വലാത്ത്", n: "ഇസ്ഹാഖь ബാഖവി", a: 500, t: "in" },
         { d: "2026-01-01", c: "മാസവരി", n: "മുഹമ്മദ് ഷാഫി ഫൈസി", a: 500, t: "in" },
         { d: "2026-01-01", c: "സ്വലാത്ത്", n: "മുഹമ്മദ് ഷാഫി ഫൈസി", a: 500, t: "in" },
         { d: "2026-01-01", c: "മാസവരി", n: "മുംതാസ് ഇർഫാൻ അലി", a: 500, t: "in" },
@@ -128,7 +107,7 @@
         { d: "2026-01-01", c: "മാസവരി", n: "സഈദ സാബിർ", a: 500, t: "in" },
         { d: "2026-01-01", c: "മാസവരി", n: "ശാ നിസാമിയാ ആബിദ് മുഹമ്മദ് ജീലാനി", a: 500, t: "in" },
         { d: "2026-01-01", c: "മാസവരി", n: "സുലൈമാൻ മുസ്‌ലിയാർ", a: 500, t: "in" },
-        { d: "2026-01-01", c: "മാസവരി", n: "റഹ്മത്ത്", a: 500, t: "in" },
+        { d: "2026-01-01", c: "റഹ്മത്ത്", n: "റഹ്മത്ത്", a: 500, t: "in" },
         { d: "2026-01-01", c: "മാസവരി", n: "ജലീൽ", a: 500, t: "in" },
         { d: "2026-01-01", c: "സ്വലാത്ത്", n: "ജലീൽ", a: 500, t: "in" },
         { d: "2026-01-01", c: "ചാരിറ്റി", n: "ജലീൽ", a: 100, t: "in" },
@@ -149,10 +128,10 @@
         { d: "2026-01-01", c: "ചാരിറ്റി", n: "ദുജാനാത്ത്, ഫാത്തിമ സുഹ്റ", a: 100, t: "in" }
     ];
 
-    let transactions = JSON.parse(localStorage.getItem('jsc_final_v1')) || initialData;
-    let membersList = JSON.parse(localStorage.getItem('jsc_mems_final_v1')) || initialMembers;
-    let categoriesList = ["മാസവരി", "സ്വലാത്ത്", "ചാരിറ്റി"];
-    let unitTitle = "കൊങ്ങണംകോട് യൂണിറ്റ് ജീലാനി ഫണ്ട്";
+    let trans = JSON.parse(localStorage.getItem('jsc_v7')) || initialData;
+    let members = JSON.parse(localStorage.getItem('jsc_m_v7')) || [];
+    let cats = ["മാസവരി", "സ്വലാത്ത്", "ചാരിറ്റി"];
+    let unit = "കൊങ്ങണംകോട് യൂണിറ്റ് ജീലാനി ഫണ്ട്";
 
     function toggleBox(id) { document.getElementById(id).classList.toggle('active'); }
 
@@ -162,49 +141,70 @@
     };
 
     function renderAll() {
-        document.getElementById('uTitle').innerText = unitTitle;
-        document.getElementById('catListUI').innerHTML = categoriesList.map((c, i) => `<div class="list-item">${c}</div>`).join('');
-        document.getElementById('memListUI').innerHTML = membersList.map((m, i) => `<div class="list-item">${m.n} <span onclick="delMem(${i})" style="color:red">✕</span></div>`).join('');
-        document.getElementById('selCat').innerHTML = '<option value="">ഇനം തിരഞ്ഞെടുക്കുക</option>' + categoriesList.map(c => `<option value="${c}">${c}</option>`).join('');
-        document.getElementById('selMem').innerHTML = '<option value="">മെമ്പറെ തിരഞ്ഞെടുക്കുക</option>' + membersList.map(m => `<option value="${m.n}|${m.p}">${m.n}</option>`).join('');
+        document.getElementById('uTitle').innerText = unit;
+        document.getElementById('selCat').innerHTML = '<option value="">ഇനം തിരഞ്ഞെടുക്കുക</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+        document.getElementById('selMem').innerHTML = '<option value="">മെമ്പറെ തിരഞ്ഞെടുക്കുക</option>' + trans.map(e => e.n).filter((v, i, a) => a.indexOf(v) === i).map(n => `<option value="${n}">${n}</option>`).join('');
 
-        const fromD = document.getElementById('fromDate').value;
-        const toD = document.getElementById('toDate').value;
+        const from = document.getElementById('fromDate').value;
+        const to = document.getElementById('toDate').value;
         const tbody = document.getElementById('ledgerBody');
         tbody.innerHTML = '';
-        let totalIn = 0, totalOut = 0;
+        
+        let grandTotal = 0;
+        let summary = {};
+        cats.forEach(c => summary[c] = 0);
 
-        transactions.forEach((t, idx) => {
-            if ((fromD && t.d < fromD) || (toD && t.d > toD)) return;
-            if (t.type === 'in') totalIn += parseFloat(t.a); else totalOut += parseFloat(t.a);
-            tbody.innerHTML = `<tr><td><b>${t.n}</b><br><small>${t.d} | ${t.c}</small></td><td style="color:${t.type=='in'?'green':'red'}">₹${t.a}</td><td class="no-print"><span onclick="delTrans(${idx})">🗑️</span></td></tr>` + tbody.innerHTML;
+        trans.forEach((e, idx) => {
+            if ((from && e.d < from) || (to && e.d > to)) return;
+            if (e.t === 'in') {
+                grandTotal += parseFloat(e.a);
+                if(summary[e.c] !== undefined) summary[e.c] += parseFloat(e.a);
+            }
+            tbody.innerHTML = `<tr><td><b>${e.n}</b><br><small>${e.d} | ${e.c}</small></td><td style="color:green">₹${e.a}</td><td><span onclick="del(${idx})">🗑️</span></td></tr>` + tbody.innerHTML;
         });
-        document.getElementById('tIn').innerText = totalIn;
-        document.getElementById('tOut').innerText = totalOut;
-        document.getElementById('tBal').innerText = totalIn - totalOut;
+
+        let summaryHTML = `<b>ഇനം തിരിച്ചുള്ള റിപ്പോർട്ട്:</b><br>`;
+        for(let key in summary) {
+            summaryHTML += `• ${key}: ₹${summary[key]}<br>`;
+        }
+        document.getElementById('categorySummary').innerHTML = summaryHTML;
+        document.getElementById('tBal').innerText = grandTotal;
     }
 
     function saveEntry() {
-        let d = document.getElementById('inpDate').value, c = document.getElementById('selCat').value, m = document.getElementById('selMem').value.split('|'), a = document.getElementById('inpAmt').value, type = document.getElementById('selType').value;
-        if (d && c && m[0] && a) {
-            transactions.push({ d, c, n: m[0], p: m[1], a, type });
-            localStorage.setItem('jsc_final_v1', JSON.stringify(transactions));
+        let d = document.getElementById('inpDate').value, c = document.getElementById('selCat').value, n = document.getElementById('selMem').value, a = document.getElementById('inpAmt').value, t = document.getElementById('selType').value;
+        if(d && c && n && a) {
+            trans.push({d, c, n, a, t});
+            localStorage.setItem('jsc_v7', JSON.stringify(trans));
             renderAll();
         }
     }
 
     function shareReport() {
-        let txt = `*${unitTitle}*\nആകെ വരവ്: ₹${document.getElementById('tIn').innerText}\nബാക്കി: ₹${document.getElementById('tBal').innerText}`;
+        let from = document.getElementById('fromDate').value || "Starting";
+        let to = document.getElementById('toDate').value || "Today";
+        let summary = {}; cats.forEach(c => summary[c] = 0);
+        let total = 0;
+
+        trans.forEach(e => {
+            const f = document.getElementById('fromDate').value;
+            const t = document.getElementById('toDate').value;
+            if ((f && e.d < f) || (t && e.d > t)) return;
+            if(e.t === 'in') {
+                total += parseFloat(e.a);
+                if(summary[e.c] !== undefined) summary[e.c] += parseFloat(e.a);
+            }
+        });
+
+        let txt = `*${unit}*\n*Report: ${from} to ${to}*\n----------------\n`;
+        for(let key in summary) {
+            txt += `* ${key}: ${summary[key]}\n`;
+        }
+        txt += `----------------\n*GRAND TOTAL: ${total}*\n----------------`;
         window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`);
     }
 
-    function addNewMem() {
-        let n = document.getElementById('newMemName').value, p = document.getElementById('newMemPhone').value;
-        if (n && p) { membersList.push({ n, p }); localStorage.setItem('jsc_mems_final_v1', JSON.stringify(membersList)); renderAll(); }
-    }
-
-    function delTrans(i) { if (confirm("Delete?")) { transactions.splice(i, 1); localStorage.setItem('jsc_final_v1', JSON.stringify(transactions)); renderAll(); } }
-    function delMem(i) { membersList.splice(i, 1); localStorage.setItem('jsc_mems_final_v1', JSON.stringify(membersList)); renderAll(); }
+    function del(i) { if(confirm("Delete?")) { trans.splice(i,1); localStorage.setItem('jsc_v7', JSON.stringify(trans)); renderAll(); } }
 </script>
 </body>
 </html>
